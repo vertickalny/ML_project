@@ -73,6 +73,17 @@ PRESETS = {
                                                      dist=600, dep=35, arr=40, rating=2, wifi=2),
     "Economy leisure traveller, good service": dict(Gender="Male", Customer_Type="Loyal Customer", Age=40, Type_of_Travel="Personal Travel", Class="Eco",
                                                      dist=2200, dep=0, arr=0, rating=4, wifi=4),
+    # Two real passengers from the held-out test set (index in the Kaggle data); both are truly satisfied.
+    "Test-set row 51147 (true: satisfied)": dict(Gender="Male", Customer_Type="Loyal Customer", Age=27, Type_of_Travel="Business travel", Class="Business",
+                                                  dist=749, dep=0, arr=0, rating=4, wifi=5, ratings={
+        "Inflight wifi service": 5, "Departure/Arrival time convenient": 1, "Ease of Online booking": 5, "Gate location": 5, "Food and drink": 4,
+        "Online boarding": 4, "Seat comfort": 4, "Inflight entertainment": 4, "On-board service": 3, "Leg room service": 4, "Baggage handling": 5,
+        "Checkin service": 4, "Inflight service": 5, "Cleanliness": 4}),
+    "Test-set row 128229 (true: satisfied)": dict(Gender="Male", Customer_Type="Loyal Customer", Age=40, Type_of_Travel="Personal Travel", Class="Eco",
+                                                   dist=2239, dep=0, arr=0, rating=4, wifi=4, ratings={
+        "Inflight wifi service": 4, "Departure/Arrival time convenient": 4, "Ease of Online booking": 4, "Gate location": 4, "Food and drink": 5,
+        "Online boarding": 4, "Seat comfort": 5, "Inflight entertainment": 5, "On-board service": 4, "Leg room service": 4, "Baggage handling": 2,
+        "Checkin service": 2, "Inflight service": 4, "Cleanliness": 5}),
 }
 with tab1:
     preset = st.selectbox("Start from an example passenger", list(PRESETS))
@@ -95,7 +106,7 @@ with tab1:
         with col:
             st.subheader("Service ratings" if cols is RATING_COLS[:half] else " ")
             for r in cols:
-                default = P["wifi"] if r == "Inflight wifi service" else P["rating"]
+                default = P.get("ratings", {}).get(r, P["wifi"] if r == "Inflight wifi service" else P["rating"])
                 ratings[r] = st.slider(r, 0, 5, default, key=preset + r)
     raw = pd.DataFrame([{"Gender": gender, "Customer Type": ctype, "Age": age, "Type of Travel": ttype, "Class": cls, "Flight Distance": dist,
                          **ratings, DEP: dep, ARR: arr}])
